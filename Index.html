@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUANTUM ELITE | FINANCIAL TERMINAL V10</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #00ffa3;
+            --neon-blue: #00d4ff;
+            --neon-purple: #9d00ff;
+            --neon-pink: #ff007a;
+            --deep-dark: #02040a;
+            --panel-bg: rgba(10, 15, 28, 0.85);
+            --border: 1px solid rgba(0, 255, 163, 0.3);
+            --glass-text: rgba(255, 255, 255, 0.9);
+        }
+
+        /* --- GLOBAL RESET & SCROLLBAR --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--deep-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--neon-green); border-radius: 10px; }
+
+        body {
+            background-color: var(--deep-dark);
+            background-image: 
+                linear-gradient(rgba(0, 255, 163, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 163, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: var(--glass-text);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes scanline { 0% { bottom: 100%; } 100% { bottom: -100%; } }
+        @keyframes glow { 0%, 100% { text-shadow: 0 0 10px var(--neon-green); } 50% { text-shadow: 0 0 20px var(--neon-green), 0 0 30px var(--neon-blue); } }
+        @keyframes slide { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HEADER & NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 80px;
+            background: rgba(2, 4, 10, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 2px solid var(--neon-green);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5%; z-index: 1000;
+        }
+
+        .logo {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 5px;
+        }
+
+        .nav-items { display: flex; gap: 20px; }
+        .nav-btn {
+            background: transparent; border: 1px solid rgba(255,255,255,0.1);
+            color: #fff; padding: 10px 20px; border-radius: 5px;
+            font-family: 'Orbitron'; font-size: 0.7rem; font-weight: 700;
+            transition: 0.3s; text-transform: uppercase;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 163, 0.1);
+            color: var(--neon-green);
+            box-shadow: 0 0 15px rgba(0, 255, 163, 0.3);
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .container { margin-top: 100px; padding: 20px; max-width: 1400px; margin-left: auto; margin-right: auto; }
+        .view { display: none; animation: slide 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
+        .view.active { display: block; }
+
+        /* --- LANDING / HERO --- */
+        .hero {
+            height: 80vh; border: var(--border); border-radius: 20px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; background: rgba(0,0,0,0.4); position: relative; overflow: hidden;
+        }
+        .hero h1 { font-family: 'Orbitron'; font-size: 5rem; font-weight: 900; margin-bottom: 1rem; animation: glow 3s infinite; }
+        .hero p { font-size: 1.5rem; max-width: 800px; color: #888; margin-bottom: 3rem; }
+        .intentions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; width: 90%; }
+        .intent-card {
+            background: var(--panel-bg); border: 1px solid rgba(255,255,255,0.05);
+            padding: 30px; border-radius: 15px; border-top: 3px solid var(--neon-blue);
+        }
+        .intent-card h3 { font-family: 'Orbitron'; color: var(--neon-blue); margin-bottom: 15px; font-size: 1rem; }
+
+        /* --- ACADEMIA CATEGORIZADA --- */
+        .category-title { 
+            font-family: 'Orbitron'; font-size: 1.5rem; color: var(--neon-green); 
+            margin: 40px 0 20px; border-left: 5px solid var(--neon-green); padding-left: 15px;
+        }
+        .academy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; }
+        .module {
+            background: var(--panel-bg); border-radius: 15px; border: 1px solid rgba(255,255,255,0.05);
+            padding: 25px; cursor: pointer; transition: 0.4s; position: relative; overflow: hidden;
+        }
+        .module::after { content: "DATA_CORE"; position: absolute; top: 10px; right: 10px; font-size: 0.6rem; color: rgba(0,255,163,0.3); font-family: 'Orbitron'; }
+        .module:hover { border-color: var(--neon-green); transform: translateY(-5px) scale(1.02); background: rgba(0, 255, 163, 0.02); }
+        .module h3 { font-family: 'Orbitron'; font-size: 1rem; color: var(--neon-blue); margin-bottom: 10px; }
+        .module p { color: #888; font-size: 0.9rem; margin-bottom: 0; }
+        .module .expanded { display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); color: #fff; line-height: 1.6; font-weight: 300; }
+        .module.open .expanded { display: block; }
+        .module.open { border-color: var(--neon-green); box-shadow: 0 10px 30px rgba(0, 255, 163, 0.1); }
+
+        /* --- SIMULADOR DE ALTO NIVEL --- */
+        .sim-grid { display: grid; grid-template-columns: 400px 1fr; gap: 40px; }
+        .control-panel { background: var(--panel-bg); padding: 40px; border-radius: 20px; border: var(--border); box-shadow: 0 0 40px rgba(0, 255, 163, 0.05); }
+        .input-group { margin-bottom: 25px; }
+        .input-group label { display: block; font-family: 'Orbitron'; font-size: 0.75rem; color: var(--neon-blue); margin-bottom: 10px; letter-spacing: 1px; }
+        .input-group input { 
+            width: 100%; background: #000; border: 1px solid #333; padding: 15px; 
+            border-radius: 10px; color: var(--neon-green); font-size: 1.3rem; font-family: 'Rajdhani'; font-weight: 700; outline: none; transition: 0.3s;
+        }
+        .input-group input:focus { border-color: var(--neon-green); box-shadow: 0 0 15px rgba(0, 255, 163, 0.2); }
+        .btn-calc {
+            width: 100%; padding: 20px; background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
+            border: none; border-radius: 10px; color: #000; font-family: 'Orbitron'; font-weight: 900; font-size: 1rem; cursor: pointer;
+            transition: 0.4s; text-transform: uppercase;
+        }
+        .btn-calc:hover { letter-spacing: 3px; filter: brightness(1.2); box-shadow: 0 0 30px rgba(0, 212, 255, 0.4); }
+
+        .result-display {
+            margin-top: 30px; text-align: center; padding: 20px; background: rgba(0,0,0,0.5); border-radius: 10px; border: 1px dashed var(--neon-green);
+        }
+        .result-val { font-size: 2.5rem; font-family: 'Orbitron'; color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green); }
+
+        /* --- QUIZ TERMINAL --- */
+        .quiz-card { max-width: 800px; margin: 0 auto; background: var(--panel-bg); border: 2px solid var(--neon-purple); border-radius: 30px; padding: 50px; position: relative; }
+        .progress-bar { width: 100%; height: 5px; background: #111; position: absolute; top: 0; left: 0; border-radius: 30px 30px 0 0; }
+        .progress-fill { height: 100%; background: var(--neon-purple); width: 0%; transition: 0.4s; }
+        .q-text { font-family: 'Orbitron'; font-size: 1.5rem; margin-bottom: 40px; color: #fff; }
+        .opt-grid { display: grid; gap: 15px; }
+        .opt-btn { 
+            background: rgba(255,255,255,0.02); border: 1px solid #333; padding: 20px; border-radius: 15px; 
+            color: #ccc; text-align: left; font-size: 1.1rem; cursor: pointer; transition: 0.3s;
+        }
+        .opt-btn:hover { background: rgba(157, 0, 255, 0.1); border-color: var(--neon-purple); color: #fff; transform: translateX(10px); }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1000px) {
+            .sim-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 3rem; }
+            .nav-items { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">QUANTUM ELITE</div>
+    <div class="nav-items">
+        <button class="nav-btn active" onclick="showView('v-home', this)">Inicio</button>
+        <button class="nav-btn" onclick="showView('v-learn', this)">Academia</button>
+        <button class="nav-btn" onclick="showView('v-sim', this)">Simulador</button>
+        <button class="nav-btn" onclick="showView('v-quiz', this)">Examen</button>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div id="v-home" class="view active">
+        <div class="hero">
+            <h1>SISTEMA QUANTUM</h1>
+            <p>La terminal definitiva para el análisis financiero y la capitalización de activos. Diseñado para la nueva generación de inversores estratégicos.</p>
+            <div class="intentions-grid">
+                <div class="intent-card">
+                    <h3>ALGORITMOS EDUCATIVOS</h3>
+                    <p>Accede a la base de datos con los 12 pilares de la economía moderna y el interés compuesto.</p>
+                </div>
+                <div class="intent-card">
+                    <h3>PREDICCIÓN DE CAPITAL</h3>
+                    <p>Utiliza nuestro motor de proyección dinámica para visualizar el crecimiento de tus activos a 50 años.</p>
+                </div>
+                <div class="intent-card">
+                    <h3>CERTIFICACIÓN TÉCNICA</h3>
+                    <p>Valida tus conocimientos mediante nuestra evaluación de terminal y obtén tu IQ financiero.</p>
+                </div>
+            </div>
+            <button class="btn-calc" style="max-width: 400px; margin-top: 50px;" onclick="document.querySelector('.nav-btn:nth-child(2)').click()">INICIALIZAR PROTOCOLO</button>
+        </div>
+    </div>
+
+    <div id="v-learn" class="view">
+        <div class="category-title">CATEGORÍA 01: FUNDAMENTOS DEL SISTEMA</div>
+        <div class="academy-grid">
+            <div class="module" onclick="toggleMod(this)">
+                <h3>01. INTERÉS COMPUESTO</h3>
+                <p>La fuerza multiplicadora del tiempo.</p>
+                <div class="expanded">
+                    A diferencia del interés simple, el compuesto reinvierte las ganancias. Es "interés sobre interés". 
+                    <br><br><b>IMPACTO:</b> A largo plazo, el crecimiento no es lineal, es parabólico. Un pequeño ahorro mensual puede convertirse en millones gracias a la capitalización mensual.
+                </div>
+            </div>
+            <div class="module" onclick="toggleMod(this)">
+                <h3>02. EL IMPUESTO DE LA INFLACIÓN</h3>
+                <p>La erosión del valor monetario.</p>
+                <div class="expanded">
+                    La inflación reduce tu poder adquisitivo. Si la inflación es del 4% y tu banco te da el 1%, estás perdiendo un 3% de riqueza real cada año. 
+                    <br><br><b>ESTRATEGIA:</b> Invertir es la única forma legal de protegerse contra la impresión masiva de dinero.
+                </div>
+            </div>
+            <div class="module" onclick="toggleMod(this)">
+                <h3>03. ACTIVOS VS PASIVOS</h3>
+                <p>La arquitectura del flujo de caja.</p>
+                <div class="expanded">
+                    <b>ACTIVO:</b> Todo lo que pone dinero en tu cuenta (Acciones, Propiedades, Negocios).
+                    <br><b>PASIVO:</b> Todo lo que extrae dinero (Préstamos, Lujos, Suscripciones innecesarias).
+                    <br><br>La libertad se alcanza cuando tus activos pagan tus pasivos.
+                </div>
+            </div>
+            <div class="module" onclick="toggleMod(this)">
+                <h3>04. EL S&P 500</h3>
+                <p>El núcleo de la inversión pasiva.</p>
+                <div class="expanded">
+                    Es el índice que rastrea las 500 empresas más rentables de EE.UU. Ha rendido aproximadamente un 10% anual promedio desde su creación. 
+                    <br><br>Es considerado el estándar de oro para inversores que buscan seguridad y crecimiento constante.
+                </div>
+            </div>
+        </div>
+
+        <div class="category-title">CATEGORÍA 02: ESTRATEGIAS AVANZADAS</div>
+        <div class="academy-grid">
+            <div class="module" onclick="toggleMod(this)">
+                <h3>05. DIVERSIFICACIÓN ESTRUCTURAL</h3>
+                <p>Blindaje de portafolio.</p>
+                <div class="expanded">
+                    No es solo comprar varias acciones. Es comprar diferentes clases de activos (Oro, Real Estate, Crypto, Stocks) en diferentes países.
+                    <br><br>Si un sector colapsa, los otros actúan como paracaídas financiero.
+                </div>
+            </div>
+            <div class="module" onclick="toggleMod(this)">
+                <h3>06. BITCOIN Y BLOCKCHAIN</h3>
+                <p>La escasez digital programada.</p>
+                <div class="expanded">
+                    Bitcoin es el primer activo financiero global, descentralizado y limitado a 21 millones de unidades. 
+                    <br><br>Funciona como "oro digital" y protección contra la censura bancaria, aunque con volatilidad extrema.
+                </div>
+            </div>
+            <div class="module" onclick="toggleMod(this)">
+                <h3>07. BIENES RAÍCES (REITs)</h3>
+                <p>Rentas sin gestión física.</p>
+                <div class="expanded">
+                    Los REITs son empresas que poseen y operan edificios. Al comprar sus acciones, recibes parte de los alquileres mensualmente en forma de dividendos.
+                </div>
+            </div>
+            <div class="module" onclick="toggleMod(this)">
+                <h3>08. FLUJO POR DIVIDENDOS</h3>
+                <p>Sueldo pasivo de las empresas.</p>
+                <div class="expanded">
+                    Empresas consolidadas reparten sus beneficios a los accionistas. Crear un portafolio de dividendos es construir una máquina que te paga por el simple hecho de existir.
+                </div>
+            </div>
+        </div>
+
+        <div class="category-title">CATEGORÍA 03: PSICOLOGÍA Y LIBERTAD</div>
+        <div class="academy-grid">
+            <div class="module" onclick="toggleMod(this)">
+                <h3>09. COSTO DE OPORTUNIDAD</h3>
+                <p>La elección invisible.</p>
+                <div class="expanded">
+                    Cada dólar gastado hoy en un café es un dólar que no se convierte en $50 dentro de 30 años. 
+                    <br><br>Aprender a valorar el dinero futuro sobre el placer presente es el secreto del 1%.
+                </div>
+            </div>
+            <div class="module" onclick="toggleMod(this)">
+                <h3>10. PSICOLOGÍA DEL PÁNICO</h3>
+                <p>Domar las emociones del mercado.</p>
+                <div class="expanded">
+                    El mercado financiero es el único lugar donde la gente corre hacia la salida cuando hay rebajas. 
+                    <br><br>El inversor de élite compra cuando hay "sangre en las calles" y mantiene la calma en las crisis.
+                </div>
+            </div>
+            <div class="module" onclick="toggleMod(this)">
+                <h3>11. FONDOS DE EMERGENCIA</h3>
+                <p>La base de la tranquilidad.</p>
+                <div class="expanded">
+                    Nunca inviertas dinero que necesites para comer. Debes tener 6 meses de gastos en efectivo antes de entrar al mercado para evitar vender en pérdidas por necesidad.
+                </div>
+            </div>
+            <div class="module" onclick="toggleMod(this)">
+                <h3>12. LA REGLA DEL 4%</h3>
+                <p>El número de la jubilación.</p>
+                <div class="expanded">
+                    Estudios sugieren que si retiras el 4% anual de tus inversiones, tu capital durará para siempre. 
+                    <br><br>Si tus gastos anuales son $20k, necesitas $500k invertidos para ser libre.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="v-sim" class="view">
+        <div class="sim-grid">
+            <div class="control-panel">
+                <div class="input-group">
+                    <label>CAPITAL INICIAL ($)</label>
+                    <input type="number" id="p_val" value="5000" oninput="runSim()">
+                </div>
+                <div class="input-group">
+                    <label>APORTE MENSUAL ($)</label>
+                    <input type="number" id="m_val" value="300" oninput="runSim()">
+                </div>
+                <div class="input-group">
+                    <label>INTERÉS ESTIMADO ANUAL (%)</label>
+                    <input type="number" id="r_val" value="10" step="0.5" oninput="runSim()">
+                </div>
+                <div class="input-group">
+                    <label>HORIZONTE TEMPORAL (AÑOS)</label>
+                    <input type="number" id="t_val" value="25" oninput="runSim()">
+                </div>
+                <button class="btn-calc" onclick="runSim()">RECALCULAR PROYECCIÓN</button>
+                <div class="result-display">
+                    <p style="font-size: 0.8rem; color: var(--neon-blue); font-family: 'Orbitron';">CAPITAL FINAL ESTIMADO</p>
+                    <div id="total_res" class="result-val">$0</div>
+                </div>
+            </div>
+            <div style="background: rgba(0,0,0,0.5); padding: 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);">
+                <canvas id="quantumChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div id="v-quiz" class="view">
+        <div class="quiz-card">
+            <div class="progress-bar"><div id="p-fill" class="progress-fill"></div></div>
+            <div id="quiz-content">
+                <div id="q-header" style="color: var(--neon-purple); font-family: 'Orbitron'; font-size: 0.8rem; margin-bottom: 20px;">PROTOCOLO DE EVALUACIÓN 01/10</div>
+                <div id="q-txt" class="q-text">¿Cuál es el mecanismo que genera intereses sobre intereses acumulados?</div>
+                <div id="q-opts" class="opt-grid">
+                    </div>
+            </div>
+            <div id="quiz-fin" style="display:none; text-align: center;">
+                <h1 id="f-score" style="font-size: 5rem; font-family: 'Orbitron'; color: var(--neon-green);">0/10</h1>
+                <p id="f-msg" style="font-size: 1.5rem; margin-bottom: 30px;">Análisis de IQ Financiero completado.</p>
+                <button class="btn-calc" onclick="location.reload()">REINICIAR SISTEMA</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- NAVEGACIÓN ---
+    function showView(id, btn) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        if(id === 'v-sim') setTimeout(runSim, 100);
+    }
+
+    // --- ACADEMIA ---
+    function toggleMod(el) {
+        document.querySelectorAll('.module').forEach(m => { if(m !== el) m.classList.remove('open'); });
+        el.classList.toggle('open');
+    }
+
+    // --- SIMULADOR ---
+    let qChart;
+    function runSim() {
+        const p = parseFloat(document.getElementById('p_val').value) || 0;
+        const m = parseFloat(document.getElementById('m_val').value) || 0;
+        const r = (parseFloat(document.getElementById('r_val').value) / 100) / 12;
+        const t = parseInt(document.getElementById('t_val').value) || 0;
+
+        let total = p;
+        let invested = p;
+        let dataPoints = [p];
+        let investPoints = [p];
+        let labels = ["Hoy"];
+
+        for(let i = 1; i <= t; i++) {
+            for(let j = 0; j < 12; j++) {
+                total = (total * (1 + r)) + m;
+                invested += m;
+            }
+            dataPoints.push(Math.round(total));
+            investPoints.push(Math.round(invested));
+            labels.push("Año " + i);
+        }
+
+        document.getElementById('total_res').innerText = "$" + Math.round(total).toLocaleString();
+
+        const ctx = document.getElementById('quantumChart').getContext('2d');
+        if(qChart) qChart.destroy();
+        qChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Riqueza Total',
+                        data: dataPoints,
+                        borderColor: '#00ffa3',
+                        backgroundColor: 'rgba(0, 255, 163, 0.1)',
+                        fill: true, tension: 0.4, borderWeight: 4
+                    },
+                    {
+                        label: 'Solo Ahorro',
+                        data: investPoints,
+                        borderColor: '#00d4ff',
+                        borderDash: [5,5],
+                        fill: false, tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff', font: { family: 'Orbitron' } } } },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888' } },
+                    x: { grid: { display: false }, ticks: { color: '#888' } }
+                }
+            }
+        });
+    }
+
+    // --- QUIZ DATA ---
+    const questions = [
+        { q: "¿Qué mecanismo permite que el dinero crezca exponencialmente?", o: ["Interés Simple", "Interés Compuesto", "Inflación"], a: 1 },
+        { q: "¿Qué activo se considera 'oro digital'?", o: ["S&P 500", "Bitcoin", "Propiedades"], a: 1 },
+        { q: "Si la inflación es 5% y ganas 3%, tu riqueza real...", o: ["Sube", "Se mantiene", "Baja"], a: 2 },
+        { q: "¿Qué es un pasivo?", o: ["Una deuda que saca dinero", "Una acción de Apple", "Un fondo de emergencia"], a: 0 },
+        { q: "¿Qué mide el S&P 500?", o: ["Las criptos", "Las 500 mejores empresas de EE.UU.", "El precio del oro"], a: 1 },
+        { q: "¿Cuándo es mejor empezar a invertir?", o: ["A los 40", "Cuando seas rico", "Lo antes posible"], a: 2 },
+        { q: "Diversificar sirve para...", o: ["Ganar más rápido", "Reducir riesgos", "Evitar impuestos"], a: 1 },
+        { q: "¿Qué es un REIT?", o: ["Un tipo de cripto", "Inversión en Bienes Raíces", "Un préstamo bancario"], a: 1 },
+        { q: "¿Qué es el flujo de caja?", o: ["El dinero que entra y sale", "El valor de tu casa", "Tus deudas totales"], a: 0 },
+        { q: "La regla del 4% sirve para calcular...", o: ["Tus impuestos", "Tu jubilación", "Tu presupuesto de comida"], a: 1 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const q = questions[currentQ];
+        document.getElementById('q-header').innerText = `PROTOCOLO DE EVALUACIÓN ${currentQ + 1}/10`;
+        document.getElementById('q-txt').innerText = q.q;
+        document.getElementById('p-fill').style.width = ((currentQ + 1) * 10) + "%";
+        
+        const optBox = document.getElementById('q-opts');
+        optBox.innerHTML = "";
+        q.o.forEach((opt, i) => {
+            const b = document.createElement('button');
+            b.className = "opt-btn";
+            b.innerText = opt;
+            b.onclick = () => {
+                if(i === q.a) score++;
+                currentQ++;
+                if(currentQ < questions.length) loadQuestion();
+                else showResults();
+            };
+            optBox.appendChild(b);
+        });
+    }
+
+    function showResults() {
+        document.getElementById('quiz-content').style.display = "none";
+        document.getElementById('quiz-fin').style.display = "block";
+        document.getElementById('f-score').innerText = score + "/10";
+        document.getElementById('p-fill').style.backgroundColor = var(--neon-green);
+    }
+
+    window.onload = () => { loadQuestion(); runSim(); };
+</script>
+</body>
+</html>
